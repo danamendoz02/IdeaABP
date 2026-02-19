@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EduSDG - Aplicación educativa alineada con los Objetivos de Desarrollo Sostenible">
+    <meta name="theme-color" content="#667eea">
+    <title>EduSDG - Educación para el Desarrollo Sostenible</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/poppins@5.0.0/index.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .font-poppins {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-sdg {
+            background: linear-gradient(135deg, #17a2b8 0%, #28a745 50%, #ffc107 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .sdg-card {
+            transition: all 0.3s ease;
+        }
+        
+        .sdg-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .badge-locked {
+            filter: grayscale(100%);
+            opacity: 0.5;
+        }
+        
+        .badge-unlocked {
+            animation: badge-glow 2s infinite;
+        }
+        
+        @keyframes badge-glow {
+            0%, 100% { filter: drop-shadow(0 0 5px gold); }
+            50% { filter: drop-shadow(0 0 15px gold); }
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 3s linear forwards;
+        }
+        
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        .modal {
+            backdrop-filter: blur(5px);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .game-card {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .memory-card {
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+        
+        .memory-card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .memory-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+        
+        .memory-front, .memory-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        
+        .memory-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .memory-back {
+            background: white;
+            transform: rotateY(180deg);
+            border: 3px solid #667eea;
+        }
+        
+        .sdg-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .level-indicator {
+            transition: all 0.3s ease;
+        }
+        
+        .level-indicator.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .offline-badge {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .accessibility-high {
+            font-size: 1.2rem;
+        }
+        
+        .accessibility-medium {
+            font-size: 1rem;
+        }
+        
+        .accessibility-low {
+            font-size: 0.9rem;
+        }
+        
+        .high-contrast {
+            background: #000 !important;
+            color: #fff !important;
+        }
+        
+        .dyslexia-font {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif !important;
+        }
+        
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #667eea;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+            transition: top 0.3s;
+        }
+        
+        .skip-link:focus {
+            top: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Skip Link for Accessibility -->
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    
+    <!-- Header -->
+    <header class="gradient-primary text-white py-4 shadow-lg sticky top-0 z-40">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="text-3xl">🌍</div>
+                    <div>
+                        <h1 class="text-2xl font-poppins font-bold">EduSDG</h1>
+                        <p class="text-xs opacity-80">Educación para el Desarrollo Sostenible</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Offline Status -->
+                    <div id="offlineStatus" class="hidden offline-badge text-white px-3 py-1 rounded-full text-sm">
+                        📡 Modo Offline
+                    </div>
+                    
+                    <!-- Points & Level -->
+                    <div class="hidden md:flex items-center space-x-4">
+                        <div class="text-center">
+                            <div class="text-xl font-bold" id="totalPoints">0</div>
+                            <div class="text-xs opacity-80">Puntos</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xl font-bold" id="levelDisplay">1</div>
+                            <div class="text-xs opacity-80">Nivel</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xl font-bold" id="streakCount">0</div>
+                            <div class="text-xs opacity-80">Racha</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Accessibility Menu -->
+                    <div class="relative">
+                        <button onclick="toggleAccessibilityMenu()" class="bg-white/20 hover:bg-white/30 px-3 py-2 rounded-lg transition" aria-label="Accesibilidad">
+                            ♿
+                        </button>
+                        <div id="accessibilityMenu" class="hidden absolute right-0 mt-2 bg-white text-gray-800 rounded-lg shadow-xl py-2 w-48">
+                            <button onclick="setFontSize('low')" class="w-full text-left px-4 py-2 hover:bg-gray-100">Texto Pequeño</button>
+                            <button onclick="setFontSize('medium')" class="w-full text-left px-4 py-2 hover:bg-gray-100">Texto Normal</button>
+                            <button onclick="setFontSize('high')" class="w-full text-left px-4 py-2 hover:bg-gray-100">Texto Grande</button>
+                            <button onclick="toggleHighContrast()" class="w-full text-left px-4 py-2 hover:bg-gray-100">Alto Contraste</button>
+                            <button onclick="toggleDyslexiaFont()" class="w-full text-left px-4 py-2 hover:bg-gray-100">Fuente Dislexia</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Profile Button -->
+                    <button onclick="showProfile()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition">
+                        👤 Perfil
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="container mx-auto px-4 py-8">
+        <!-- Welcome Section -->
+        <section class="mb-8">
+            <div class="game-card" style="background: url('https://image.qwenlm.ai/public_source/65671006-14db-4427-bdc3-e080d8eb411c/1a34bd2b2-4293-43c6-8ce7-1121c662b67d.png') center/cover; min-height: 300px;">
+                <div class="bg-white/95 backdrop-blur rounded-lg p-8 max-w-3xl">
+                    <h2 class="text-3xl font-poppins font-bold text-gray-800 mb-3">¡Bienvenido a EduSDG!</h2>
+                    <p class="text-gray-600 mb-6">Aprende sobre los Objetivos de Desarrollo Sostenible mientras te diviertes con juegos, retos y actividades interactivas. ¡Tu aprendizaje ayuda a construir un mundo mejor!</p>
+                    
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="startQuickChallenge()" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold shadow-lg">
+                            🚀 Reto Rápido
+                        </button>
+                        <button onclick="showAchievements()" class="bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-6 py-3 rounded-lg font-semibold shadow-lg">
+                            🏆 Mis Logros
+                        </button>
+                        <button onclick="showProgressReport()" class="bg-gradient-to-r from-green-400 to-blue-400 text-white px-6 py-3 rounded-lg font-semibold shadow-lg">
+                            📊 Mi Progreso
+                        </button>
+                    </div>
+                    
+                    <!-- Learning Path Progress -->
+                    <div class="mt-6 bg-white/80 rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-semibold text-gray-700">Progreso de Aprendizaje</span>
+                            <span class="text-sm text-gray-600" id="overallProgress">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="gradient-primary h-3 rounded-full progress-bar transition-all duration-500" id="overallProgressBar" style="width: 0%"></div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2" id="modulesCompleted">0 de 17 ODS completados</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Profile Quick View -->
+        <section class="mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="game-card p-6 text-center card-hover">
+                    <div class="text-4xl mb-2">🎯</div>
+                    <div class="text-2xl font-bold text-blue-600" id="quickPoints">0</div>
+                    <div class="text-sm text-gray-600">Puntos Totales</div>
+                </div>
+                <div class="game-card p-6 text-center card-hover">
+                    <div class="text-4xl mb-2">📚</div>
+                    <div class="text-2xl font-bold text-green-600" id="quickLessons">0</div>
+                    <div class="text-sm text-gray-600">Lecciones</div>
+                </div>
+                <div class="game-card p-6 text-center card-hover">
+                    <div class="text-4xl mb-2">🏅</div>
+                    <div class="text-2xl font-bold text-yellow-600" id="quickBadges">0</div>
+                    <div class="text-sm text-gray-600">Medallas</div>
+                </div>
+                <div class="game-card p-6 text-center card-hover">
+                    <div class="text-4xl mb-2">🔥</div>
+                    <div class="text-2xl font-bold text-orange-600" id="quickStreak">0</div>
+                    <div class="text-sm text-gray-600">Días Racha</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SDG Modules -->
+        <section class="mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-poppins font-bold text-gray-800">🌟 Módulos ODS</h3>
+                <div class="flex space-x-2">
+                    <button onclick="filterSDG('all')" class="px-4 py-2 bg-blue-100 text-blue-800 rounded-lg hover:bg-blue-200 transition text-sm">Todos</button>
+                    <button onclick="filterSDG('education')" class="px-4 py-2 bg-green-100 text-green-800 rounded-lg hover:bg-green-200 transition text-sm">Educación</button>
+                    <button onclick="filterSDG('environment')" class="px-4 py-2 bg-blue-100 text-blue-800 rounded-lg hover:bg-blue-200 transition text-sm">Ambiente</button>
+                    <button onclick="filterSDG('social')" class="px-4 py-2 bg-purple-100 text-purple-800 rounded-lg hover:bg-purple-200 transition text-sm">Social</button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" id="sdgGrid">
+                <!-- SDG Cards will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Learning Levels -->
+        <section class="mb-8">
+            <h3 class="text-2xl font-poppins font-bold text-gray-800 mb-6">📈 Niveles de Aprendizaje</h3>
+            <div class="game-card p-6">
+                <div class="flex flex-wrap justify-between items-center mb-6">
+                    <div class="flex space-x-2" id="levelIndicators">
+                        <!-- Level indicators will be loaded here -->
+                    </div>
+                    <div class="text-sm text-gray-600">
+                        Nivel Actual: <span class="font-bold text-blue-600" id="currentLevelDisplay">Principiante</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center p-4 rounded-lg bg-blue-50 border-2 border-blue-200 level-indicator active" id="level1Card">
+                        <div class="text-3xl mb-2">🌱</div>
+                        <h4 class="font-bold text-gray-800">Principiante</h4>
+                        <p class="text-sm text-gray-600">Niveles 1-3</p>
+                        <div class="mt-2 text-xs text-blue-600" id="level1Progress">0/3 completados</div>
+                    </div>
+                    <div class="text-center p-4 rounded-lg bg-green-50 border-2 border-green-200 level-indicator" id="level2Card">
+                        <div class="text-3xl mb-2">🌿</div>
+                        <h4 class="font-bold text-gray-800">Intermedio</h4>
+                        <p class="text-sm text-gray-600">Niveles 4-6</p>
+                        <div class="mt-2 text-xs text-green-600" id="level2Progress">0/3 completados</div>
+                    </div>
+                    <div class="text-center p-4 rounded-lg bg-purple-50 border-2 border-purple-200 level-indicator" id="level3Card">
+                        <div class="text-3xl mb-2">🌳</div>
+                        <h4 class="font-bold text-gray-800">Avanzado</h4>
+                        <p class="text-sm text-gray-600">Niveles 7-9</p>
+                        <div class="mt-2 text-xs text-purple-600" id="level3Progress">0/3 completados</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Educational Games -->
+        <section class="mb-8">
+            <h3 class="text-2xl font-poppins font-bold text-gray-800 mb-6">🎮 Juegos Educativos</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Math Game -->
+                <div class="game-card card-hover cursor-pointer" onclick="openGame('math')">
+                    <div class="h-32 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+                        <span class="text-5xl">🧮</span>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-lg font-bold text-gray-800 mb-2">Desafío Matemático ODS</h4>
+                        <p class="text-gray-600 text-sm mb-3">Resuelve problemas matemáticos relacionados con los ODS.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs bg-blue-100 text-blue-800 px-3 py-1 rounded-full">ODS 4</span>
+                            <span class="text-sm font-semibold text-blue-600">+20 pts</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Memory Game -->
+                <div class="game-card card-hover cursor-pointer" onclick="openGame('memory')">
+                    <div class="h-32 bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center">
+                        <span class="text-5xl">🧠</span>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-lg font-bold text-gray-800 mb-2">Memoria Sostenible</h4>
+                        <p class="text-gray-600 text-sm mb-3">Encuentra pares de iconos de los ODS.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs bg-purple-100 text-purple-800 px-3 py-1 rounded-full">ODS Todos</span>
+                            <span class="text-sm font-semibold text-purple-600">+25 pts</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz Game -->
+                <div class="game-card card-hover cursor-pointer" onclick="openGame('quiz')">
+                    <div class="h-32 bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
+                        <span class="text-5xl">❓</span>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-lg font-bold text-gray-800 mb-2">Quiz de Conocimiento</h4>
+                        <p class="text-gray-600 text-sm mb-3">Preguntas sobre desarrollo sostenible.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs bg-green-100 text-green-800 px-3 py-1 rounded-full">ODS Todos</span>
+                            <span class="text-sm font-semibold text-green-600">+30 pts</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Puzzle Game -->
+                <div class="game-card card-hover cursor-pointer" onclick="openGame('puzzle')">
+                    <div class="h-32 bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center">
+                        <span class="text-5xl">🧩</span>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-lg font-bold text-gray-800 mb-2">Rompecabezas ODS</h4>
+                        <p class="text-gray-600 text-sm mb-3">Arma los iconos de los objetivos.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs bg-orange-100 text-orange-800 px-3 py-1 rounded-full">ODS Todos</span>
+                            <span class="text-sm font-semibold text-orange-600">+35 pts</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Word Game -->
+                <div class="game-card card-hover cursor-pointer" onclick="openGame('word')">
+                    <div class="h-32 bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center">
+                        <span class="text-5xl">📝</span>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-lg font-bold text-gray-800 mb-2">Palabras Sostenibles</h4>
+                        <p class="text-gray-600 text-sm mb-3">Forma palabras relacionadas con los ODS.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs bg-red-100 text-red-800 px-3 py-1 rounded-full">ODS 4</span>
+                            <span class="text-sm font-semibold text-red-600">+25 pts</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Game -->
+                <div class="game-card card-hover cursor-pointer" onclick="openGame('simulation')">
+                    <div class="h-32 bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center">
+                        <span class="text-5xl">🌍</span>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-lg font-bold text-gray-800 mb-2">Simulador del Mundo</h4>
+                        <p class="text-gray-600 text-sm mb-3">Toma decisiones para mejorar el planeta.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs bg-pink-100 text-pink-800 px-3 py-1 rounded-full">ODS Todos</span>
+                            <span class="text-sm font-semibold text-pink-600">+50 pts</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Daily Challenges -->
+        <section class="mb-8">
+            <h3 class="text-2xl font-poppins font-bold text-gray-800 mb-6">📅 Retos Diarios</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="game-card p-6 border-l-4 border-yellow-400">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-gray-800">3 Lecciones ODS</h4>
+                        <span class="text-2xl">📚</span>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">Completa 3 lecciones de cualquier ODS hoy</p>
+                    <div class="w-full bg-gray-200 rounded-full h-3 mb-2">
+                        <div class="bg-yellow-400 h-3 rounded-full progress-bar" id="daily1Progress" style="width: 0%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500" id="daily1Text">0/3 completados</p>
+                    <div class="mt-3 text-sm font-semibold text-yellow-600">Recompensa: +50 pts</div>
+                </div>
+
+                <div class="game-card p-6 border-l-4 border-green-400">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-gray-800">Quiz Perfecto</h4>
+                        <span class="text-2xl">⭐</span>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">Consigue 5 respuestas correctas seguidas</p>
+                    <div class="w-full bg-gray-200 rounded-full h-3 mb-2">
+                        <div class="bg-green-400 h-3 rounded-full progress-bar" id="daily2Progress" style="width: 0%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500" id="daily2Text">0/5 completados</p>
+                    <div class="mt-3 text-sm font-semibold text-green-600">Recompensa: +75 pts</div>
+                </div>
+
+                <div class="game-card p-6 border-l-4 border-purple-400">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-gray-800">Maestro de Memoria</h4>
+                        <span class="text-2xl">🧩</span>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">Completa el juego de memoria sin errores</p>
+                    <div class="w-full bg-gray-200 rounded-full h-3 mb-2">
+                        <div class="bg-purple-400 h-3 rounded-full progress-bar" id="daily3Progress" style="width: 0%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500" id="daily3Text">0/1 completados</p>
+                    <div class="mt-3 text-sm font-semibold text-purple-600">Recompensa: +100 pts</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Leaderboard -->
+        <section class="mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-poppins font-bold text-gray-800">🏅 Tabla de Líderes</h3>
+                <div class="flex space-x-2">
+                    <button onclick="filterLeaderboard('weekly')" class="px-4 py-2 bg-blue-100 text-blue-800 rounded-lg hover:bg-blue-200 transition text-sm">Semanal</button>
+                    <button onclick="filterLeaderboard('monthly')" class="px-4 py-2 bg-green-100 text-green-800 rounded-lg hover:bg-green-200 transition text-sm">Mensual</button>
+                    <button onclick="filterLeaderboard('all')" class="px-4 py-2 bg-purple-100 text-purple-800 rounded-lg hover:bg-purple-200 transition text-sm">Total</button>
+                </div>
+            </div>
+            <div class="game-card overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-600">Posición</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-600">Jugador</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-600">Región</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-600">Puntos</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-600">Nivel</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                        <!-- Leaderboard data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Offline Content Section -->
+        <section class="mb-8">
+            <h3 class="text-2xl font-poppins font-bold text-gray-800 mb-6">📡 Contenido Offline</h3>
+            <div class="game-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h4 class="font-bold text-gray-800 text-lg">Descargar Módulos para Aprendizaje sin Internet</h4>
+                        <p class="text-gray-600 text-sm">Ideal para comunidades con acceso limitado</p>
+                    </div>
+                    <button onclick="downloadOfflineContent()" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold">
+                        📥 Descargar Todo
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="text-center p-4 bg-gray-50 rounded-lg">
+                        <div class="text-2xl mb-2">📚</div>
+                        <div class="text-sm font-semibold">Lecciones</div>
+                        <div class="text-xs text-gray-500">45 MB</div>
+                        <button class="mt-2 text-blue-600 text-sm hover:underline">Descargar</button>
+                    </div>
+                    <div class="text-center p-4 bg-gray-50 rounded-lg">
+                        <div class="text-2xl mb-2">🎮</div>
+                        <div class="text-sm font-semibold">Juegos</div>
+                        <div class="text-xs text-gray-500">120 MB</div>
+                        <button class="mt-2 text-blue-600 text-sm hover:underline">Descargar</button>
+                    </div>
+                    <div class="text-center p-4 bg-gray-50 rounded-lg">
+                        <div class="text-2xl mb-2">📊</div>
+                        <div class="text-sm font-semibold">Reportes</div>
+                        <div class="text-xs text-gray-500">15 MB</div>
+                        <button class="mt-2 text-blue-600 text-sm hover:underline">Descargar</button>
+                    </div>
+                    <div class="text-center p-4 bg-gray-50 rounded-lg">
+                        <div class="text-2xl mb-2">🎵</div>
+                        <div class="text-sm font-semibold">Audio</div>
+                        <div class="text-xs text-gray-500">85 MB</div>
+                        <button class="mt-2 text-blue-600 text-sm hover:underline">Descargar</button>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center justify-between">
+                    <div class="text-sm text-gray-600">
+                        Espacio disponible: <span class="font-semibold" id="storageAvailable">500 MB</span>
+                    </div>
+                    <div class="text-sm text-gray-600">
+                        Contenido descargado: <span class="font-semibold" id="storageUsed">0 MB</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Game Modal -->
+    <div id="gameModal" class="fixed inset-0 bg-black/50 modal hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
+                <h3 class="text-2xl font-poppins font-bold" id="gameTitle">Juego</h3>
+                <button onclick="closeGame()" class="text-gray-500 hover:text-gray-700 text-2xl" aria-label="Cerrar">&times;</button>
+            </div>
+            <div id="gameContent" class="p-6">
+                <!-- Game content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="fixed inset-0 bg-black/50 modal hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
+                <h3 class="text-2xl font-poppins font-bold">👤 Mi Perfil</h3>
+                <button onclick="closeProfile()" class="text-gray-500 hover:text-gray-700 text-2xl" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="p-6">
+                <div class="text-center mb-6">
+                    <div class="w-28 h-28 gradient-primary rounded-full mx-auto mb-4 flex items-center justify-center text-5xl text-white">🎮</div>
+                    <h4 class="text-2xl font-bold" id="profileName">Jugador</h4>
+                    <p class="text-gray-600" id="profileLevelText">Nivel: Principiante</p>
+                    <p class="text-sm text-gray-500" id="profileRegion">Región: Sin asignar</p>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-lg text-center">
+                        <div class="text-3xl font-bold text-blue-600" id="profilePoints">0</div>
+                        <div class="text-sm text-gray-600">Puntos Totales</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg text-center">
+                        <div class="text-3xl font-bold text-green-600" id="profileLessons">0</div>
+                        <div class="text-sm text-gray-600">Lecciones</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 p-4 rounded-lg text-center">
+                        <div class="text-3xl font-bold text-yellow-600" id="profileBadges">0</div>
+                        <div class="text-sm text-gray-600">Medallas</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-4 rounded-lg text-center">
+                        <div class="text-3xl font-bold text-orange-600" id="profileStreak">0</div>
+                        <div class="text-sm text-gray-600">Racha</div>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h5 class="font-bold mb-3">Progreso de Nivel</h5>
+                    <div class="w-full bg-gray-200 rounded-full h-4 mb-2">
+                        <div class="gradient-primary h-4 rounded-full progress-bar" id="levelProgress" style="width: 0%"></div>
+                    </div>
+                    <p class="text-sm text-gray-600" id="levelProgressText">0/500 puntos para el siguiente nivel</p>
+                </div>
+                
+                <div class="mb-6">
+                    <h5 class="font-bold mb-3">ODS Completados</h5>
+                    <div class="grid grid-cols-5 md:grid-cols-8 gap-2" id="profileSDGProgress">
+                        <!-- SDG progress icons -->
+                    </div>
+                </div>
+                
+                <div>
+                    <h5 class="font-bold mb-3">Configuración de Aprendizaje</h5>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-2">Edad</label>
+                            <select id="profileAge" class="w-full border rounded-lg px-3 py-2" onchange="updateProfile()">
+                                <option value="6-8">6-8 años</option>
+                                <option value="9-12">9-12 años</option>
+                                <option value="13-15">13-15 años</option>
+                                <option value="16+">16+ años</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-2">Nivel Académico</label>
+                            <select id="profileLevel" class="w-full border rounded-lg px-3 py-2" onchange="updateProfile()">
+                                <option value="primary">Primaria</option>
+                                <option value="secondary">Secundaria</option>
+                                <option value="high">Bachillerato</option>
+                                <option value="adult">Adulto</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-2">Ritmo de Aprendizaje</label>
+                            <select id="profilePace" class="w-full border rounded-lg px-3 py-2" onchange="updateProfile()">
+                                <option value="slow">Tranquilo</option>
+                                <option value="normal">Normal</option>
+                                <option value="fast">Rápido</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-2">Región</label>
+                            <select id="profileRegionSelect" class="w-full border rounded-lg px-3 py-2" onchange="updateProfile()">
+                                <option value="">Sin asignar</option>
+                                <option value="latam">Latinoamérica</option>
+                                <option value="africa">África</option>
+                                <option value="asia">Asia</option>
+                                <option value="europe">Europa</option>
+                                <option value="other">Otra</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements Modal -->
+    <div id="achievementsModal" class="fixed inset-0 bg-black/50 modal hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl max-w-5xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
+                <h3 class="text-2xl font-poppins font-bold">🏆 Logros y Medallas</h3>
+                <button onclick="closeAchievements()" class="text-gray-500 hover:text-gray-700 text-2xl" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="p-6">
+                <div class="mb-6">
+                    <h4 class="font-bold text-gray-800 mb-4">Medallas Especiales</h4>
+                    <div class="grid grid-cols-3 md:grid-cols-6 gap-4" id="specialBadges">
+                        <!-- Special badges will be loaded here -->
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-800 mb-4">Logros por ODS</h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" id="sdgAchievements">
+                        <!-- SDG achievements will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Report Modal -->
+    <div id="progressModal" class="fixed inset-0 bg-black/50 modal hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl max-w-5xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
+                <h3 class="text-2xl font-poppins font-bold">📊 Reporte de Progreso</h3>
+                <button onclick="closeProgress()" class="text-gray-500 hover:text-gray-700 text-2xl" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="game-card p-6">
+                        <h4 class="font-bold text-gray-800 mb-4">Progreso Semanal</h4>
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                    <div class="game-card p-6">
+                        <h4 class="font-bold text-gray-800 mb-4">ODS Completados</h4>
+                        <canvas id="sdgChart"></canvas>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="game-card p-6 text-center">
+                        <div class="text-4xl mb-2">⏱️</div>
+                        <div class="text-2xl font-bold text-blue-600" id="reportTimeSpent">0h</div>
+                        <div class="text-sm text-gray-600">Tiempo de Aprendizaje</div>
+                    </div>
+                    <div class="game-card p-6 text-center">
+                        <div class="text-4xl mb-2">✅</div>
+                        <div class="text-2xl font-bold text-green-600" id="reportAccuracy">0%</div>
+                        <div class="text-sm text-gray-600">Precisión Promedio</div>
+                    </div>
+                    <div class="game-card p-6 text-center">
+                        <div class="text-4xl mb-2">📈</div>
+                        <div class="text-2xl font-bold text-purple-600" id="reportImprovement">0%</div>
+                        <div class="text-sm text-gray-600">Mejora Mensual</div>
+                    </div>
+                </div>
+                <div class="game-card p-6">
+                    <h4 class="font-bold text-gray-800 mb-4">Recomendaciones Personalizadas</h4>
+                    <div id="recommendationsList">
+                        <!-- Recommendations will be loaded here -->
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-center">
+                    <button onclick="downloadReport()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold">
+                        📥 Descargar Reporte PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="resultModal" class="fixed inset-0 bg-black/50 modal hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full mx-4 p-8 text-center">
+            <div class="text-6xl mb-4" id="resultEmoji">🎉</div>
+            <h3 class="text-3xl font-poppins font-bold mb-2" id="resultTitle">¡Felicidades!</h3>
+            <p class="text-gray-600 mb-4" id="resultMessage">Has completado la actividad</p>
+            <div class="bg-gradient-to-r from-yellow-400 to-orange-400 text-white py-4 px-6 rounded-lg mb-6">
+                <div class="text-sm">Puntos Ganados</div>
+                <div class="text-4xl font-bold" id="resultPoints">+0</div>
+            </div>
+            <div class="flex space-x-4">
+                <button onclick="closeResult()" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold flex-1">
+                    Continuar
+                </button>
+                <button onclick="playAgain()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-3 rounded-lg font-semibold flex-1">
+                    Jugar de Nuevo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SDG Detail Modal -->
+    <div id="sdgModal" class="fixed inset-0 bg-black/50 modal hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
+                <h3 class="text-2xl font-poppins font-bold" id="sdgModalTitle">ODS</h3>
+                <button onclick="closeSDGModal()" class="text-gray-500 hover:text-gray-700 text-2xl" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="p-6">
+                <div class="flex items-center space-x-4 mb-6">
+                    <div class="sdg-icon text-4xl" id="sdgModalIcon">1</div>
+                    <div>
+                        <h4 class="text-xl font-bold" id="sdgModalName">Nombre del ODS</h4>
+                        <p class="text-gray-600" id="sdgModalDescription">Descripción</p>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <h5 class="font-bold mb-3">Progreso</h5>
+                    <div class="w-full bg-gray-200 rounded-full h-4 mb-2">
+                        <div class="gradient-primary h-4 rounded-full progress-bar" id="sdgModalProgress" style="width: 0%"></div>
+                    </div>
+                    <p class="text-sm text-gray-600" id="sdgModalProgressText">0/5 lecciones completadas</p>
+                </div>
+                <div class="mb-6">
+                    <h5 class="font-bold mb-3">Lecciones Disponibles</h5>
+                    <div class="space-y-3" id="sdgModalLessons">
+                        <!-- Lessons will be loaded here -->
+                    </div>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="startSDGLesson()" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold flex-1">
+                        📚 Comenzar Lección
+                    </button>
+                    <button onclick="startSDGGame()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold flex-1">
+                        🎮 Jugar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SDG Data
+        const sdgData = [
+            { id: 1, name: "Fin de la Pobreza", icon: "🏠", color: "#e5243b", category: "social", description: "Poner fin a la pobreza en todas sus formas y en todo el mundo" },
+            { id: 2, name: "Hambre Cero", icon: "🌾", color: "#dda63a", category: "social", description: "Poner fin al hambre, lograr la seguridad alimentaria y mejorar la nutrición" },
+            { id: 3, name: "Salud y Bienestar", icon: "❤️", color: "#4c9f38", category: "social", description: "Garantizar una vida sana y promover el bienestar para todos" },
+            { id: 4, name: "Educación de Calidad", icon: "📚", color: "#c5192d", category: "education", description: "Garantizar una educación inclusiva, equitativa y de calidad" },
+            { id: 5, name: "Igualdad de Género", icon: "⚖️", color: "#ff3a21", category: "social", description: "Lograr la igualdad entre los géneros y empoderar a todas las mujeres" },
+            { id: 6, name: "Agua Limpia", icon: "💧", color: "#26bde2", category: "environment", description: "Garantizar la disponibilidad de agua y su gestión sostenible" },
+            { id: 7, name: "Energía Asequible", icon: "⚡", color: "#fcc30b", category: "environment", description: "Garantizar el acceso a energía asequible, segura y sostenible" },
+            { id: 8, name: "Trabajo Decente", icon: "💼", color: "#a21942", category: "social", description: "Promover el crecimiento económico sostenido y el trabajo decente" },
+            { id: 9, name: "Industria e Innovación", icon: "🏭", color: "#fd6925", category: "environment", description: "Construir infraestructuras resilientes y fomentar la innovación" },
+            { id: 10, name: "Reducción de Desigualdades", icon: "🤝", color: "#dd1367", category: "social", description: "Reducir la desigualdad en y entre los países" },
+            { id: 11, name: "Ciudades Sostenibles", icon: "🏙️", color: "#fd9d24", category: "environment", description: "Lograr que las ciudades sean inclusivas, seguras y sostenibles" },
+            { id: 12, name: "Producción Responsable", icon: "♻️", color: "#bf8b2e", category: "environment", description: "Garantizar modalidades de consumo y producción sostenibles" },
+            { id: 13, name: "Acción por el Clima", icon: "🌍", color: "#3f7e44", category: "environment", description: "Adoptar medidas urgentes para combatir el cambio climático" },
+            { id: 14, name: "Vida Submarina", icon: "🐟", color: "#0a97d9", category: "environment", description: "Conservar y utilizar sosteniblemente los océanos y recursos marinos" },
+            { id: 15, name: "Vida de Ecosistemas", icon: "🌳", color: "#56c02b", category: "environment", description: "Gestionar sosteniblemente los bosques y detener la pérdida de biodiversidad" },
+            { id: 16, name: "Paz y Justicia", icon: "⚖️", color: "#00689d", category: "social", description: "Promover sociedades pacíficas e inclusivas para el desarrollo sostenible" },
+            { id: 17, name: "Alianzas para los Objetivos", icon: "🤝", color: "#19486a", category: "social", description: "Fortalecer los medios de ejecución y revitalizar la alianza mundial" }
+        ];
+
+        // Game State
+        let gameState = {
+            points: 0,
+            level: 1,
+            streak: 0,
+            lessonsCompleted: 0,
+            badges: [],
+            achievements: [],
+            sdgProgress: {},
+            dailyChallenges: {
+                lessons: 0,
+                quizStreak: 0,
+                memoryPerfect: 0
+            },
+            weeklyProgress: [0, 0, 0, 0, 0, 0, 0],
+            profile: {
+                name: 'Jugador',
+                age: '9-12',
+                academicLevel: 'primary',
+                learningPace: 'normal',
+                region: ''
+            },
+            lastLogin: null,
+            offlineContent: false
+        };
+
+        // Initialize SDG Progress
+        sdgData.forEach(sdg => {
+            gameState.sdgProgress[sdg.id] = {
+                lessonsCompleted: 0,
+                totalLessons: 5,
+                gamesPlayed: 0,
+                completed: false
+            };
+        });
+
+        // Load saved state
+        function loadState() {
+            const saved = localStorage.getItem('eduSDGState');
+            if (saved) {
+                const loaded = JSON.parse(saved);
+                gameState = { ...gameState, ...loaded };
+            }
+            checkDailyReset();
+            updateUI();
+        }
+
+        // Save state
+        function saveState() {
+            localStorage.setItem('eduSDGState', JSON.stringify(gameState));
+        }
+
+        // Check daily reset
+        function checkDailyReset() {
+            const today = new Date().toDateString();
+            if (gameState.lastLogin !== today) {
+                gameState.dailyChallenges = {
+                    lessons: 0,
+                    quizStreak: 0,
+                    memoryPerfect: 0
+                };
+                gameState.lastLogin = today;
+                
+                // Check streak
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                if (gameState.lastLogin === yesterday.toDateString()) {
+                    gameState.streak++;
+                } else if (gameState.lastLogin !== today) {
+                    gameState.streak = 1;
+                }
+            }
+        }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById('totalPoints').textContent = gameState.points.toLocaleString();
+            document.getElementById('quickPoints').textContent = gameState.points.toLocaleString();
+            document.getElementById('levelDisplay').textContent = gameState.level;
+            document.getElementById('streakCount').textContent = gameState.streak;
+            document.getElementById('quickStreak').textContent = gameState.streak;
+            document.getElementById('quickLessons').textContent = gameState.lessonsCompleted;
+            document.getElementById('quickBadges').textContent = gameState.badges.length;
+            
+            // Profile
+            document.getElementById('profilePoints').textContent = gameState.points.toLocaleString();
+            document.getElementById('profileLessons').textContent = gameState.lessonsCompleted;
+            document.getElementById('profileBadges').textContent = gameState.badges.length;
+            document.getElementById('profileStreak').textContent = gameState.streak;
+            
+            // Level progress
+            const levelProgress = (gameState.points % 500) / 500 * 100;
+            document.getElementById('levelProgress').style.width = `${levelProgress}%`;
+            document.getElementById('levelProgressText').textContent = `${gameState.points % 500}/500 puntos para el siguiente nivel`;
+            
+            // Overall progress
+            const completedSDGs = Object.values(gameState.sdgProgress).filter(s => s.completed).length;
+            const overallProgress = (completedSDGs / 17) * 100;
+            document.getElementById('overallProgress').textContent = `${Math.round(overallProgress)}%`;
+            document.getElementById('overallProgressBar').style.width = `${overallProgress}%`;
+            document.getElementById('modulesCompleted').textContent = `${completedSDGs} de 17 ODS completados`;
+            
+            // Level cards
+            updateLevelCards();
+            
+            // Daily challenges
+            updateDailyChallenges();
+            
+            // Leaderboard
+            updateLeaderboard();
+            
+            // SDG Grid
+            renderSDGGrid();
+            
+            // Profile SDG progress
+            renderProfileSDGProgress();
+        }
+
+        function updateLevelCards() {
+            const level1Completed = Object.values(gameState.sdgProgress).slice(0, 3).filter(s => s.completed).length;
+            const level2Completed = Object.values(gameState.sdgProgress).slice(3, 6).filter(s => s.completed).length;
+            const level3Completed = Object.values(gameState.sdgProgress).slice(6, 9).filter(s => s.completed).length;
+            
+            document.getElementById('level1Progress').textContent = `${level1Completed}/3 completados`;
+            document.getElementById('level2Progress').textContent = `${level2Completed}/3 completados`;
+            document.getElementById('level3Progress').textContent = `${level3Completed}/3 completados`;
+            
+            const levels = ['Principiante', 'Intermedio', 'Avanzado', 'Experto', 'Maestro', 'Leyenda'];
+            const levelIndex = Math.min(Math.floor(gameState.points / 500), levels.length - 1);
+            document.getElementById('currentLevelDisplay').textContent = levels[levelIndex];
+            document.getElementById('profileLevelText').textContent = `Nivel: ${levels[levelIndex]}`;
+        }
+
+        function updateDailyChallenges() {
+            const daily1 = Math.min(gameState.dailyChallenges.lessons, 3);
+            const daily2 = Math.min(gameState.dailyChallenges.quizStreak, 5);
+            const daily3 = Math.min(gameState.dailyChallenges.memoryPerfect, 1);
+            
+            document.getElementById('daily1Progress').style.width = `${daily1 * 33.33}%`;
+            document.getElementById('daily1Text').textContent = `${daily1}/3 completados`;
+            
+            document.getElementById('daily2Progress').style.width = `${daily2 * 20}%`;
+            document.getElementById('daily2Text').textContent = `${daily2}/5 completados`;
+            
+            document.getElementById('daily3Progress').style.width = `${daily3 * 100}%`;
+            document.getElementById('daily3Text').textContent = `${daily3}/1 completados`;
+        }
+
+        function updateLeaderboard() {
+            const leaderboard = [
+                { name: 'Ana García', region: 'latam', points: 15450, level: 31 },
+                { name: 'Carlos López', region: 'latam', points: 14180, level: 28 },
+                { name: 'María Rodríguez', region: 'latam', points: 12920, level: 26 },
+                { name: 'Ahmed Hassan', region: 'africa', points: 11500, level: 23 },
+                { name: 'Li Wei', region: 'asia', points: 10800, level: 22 },
+                { name: 'Tú', region: gameState.profile.region || 'latam', points: gameState.points, level: gameState.level, isUser: true }
+            ];
+            
+            // Sort by points
+            leaderboard.sort((a, b) => b.points - a.points);
+            
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = leaderboard.slice(0, 10).map((player, index) => `
+                <tr class="border-t hover:bg-gray-50 ${player.isUser ? 'bg-blue-50' : ''}">
+                    <td class="px-6 py-4">${index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : index + 1}</td>
+                    <td class="px-6 py-4 font-semibold">${player.name}</td>
+                    <td class="px-6 py-4">${getRegionName(player.region)}</td>
+                    <td class="px-6 py-4 text-green-600 font-bold">${player.points.toLocaleString()}</td>
+                    <td class="px-6 py-4"><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">Nivel ${player.level}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function getRegionName(code) {
+            const regions = {
+                'latam': 'Latinoamérica',
+                'africa': 'África',
+                'asia': 'Asia',
+                'europe': 'Europa',
+                'other': 'Otra'
+            };
+            return regions[code] || code;
+        }
+
+        function renderSDGGrid(filter = 'all') {
+            const grid = document.getElementById('sdgGrid');
+            const filtered = filter === 'all' ? sdgData : sdgData.filter(s => s.category === filter);
+            
+            grid.innerHTML = filtered.map(sdg => {
+                const progress = gameState.sdgProgress[sdg.id];
+                const completed = progress.completed;
+                const percentage = Math.round((progress.lessonsCompleted / progress.totalLessons) * 100);
+                
+                return `
+                    <div class="sdg-card game-card p-4 cursor-pointer" onclick="openSDGModal(${sdg.id})" style="border-top: 4px solid ${sdg.color}">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="sdg-icon text-2xl" style="background: ${sdg.color}">${sdg.id}</div>
+                            ${completed ? '<span class="text-2xl">✅</span>' : ''}
+                        </div>
+                        <h4 class="font-bold text-gray-800 text-sm mb-2">${sdg.name}</h4>
+                        <p class="text-xs text-gray-600 mb-3 line-clamp-2">${sdg.description}</p>
+                        <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                            <div class="h-2 rounded-full progress-bar" style="width: ${percentage}%; background: ${sdg.color}"></div>
+                        </div>
+                        <p class="text-xs text-gray-500">${progress.lessonsCompleted}/${progress.totalLessons} lecciones</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderProfileSDGProgress() {
+            const container = document.getElementById('profileSDGProgress');
+            container.innerHTML = sdgData.map(sdg => {
+                const progress = gameState.sdgProgress[sdg.id];
+                const completed = progress.completed;
+                return `
+                    <div class="w-10 h-10 rounded flex items-center justify-center text-sm font-bold text-white ${completed ? 'badge-unlocked' : 'badge-locked'}" style="background: ${sdg.color}">
+                        ${completed ? '✓' : sdg.id}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterSDG(category) {
+            renderSDGGrid(category);
+        }
+
+        function filterLeaderboard(period) {
+            updateLeaderboard();
+        }
+
+        // Open SDG Modal
+        function openSDGModal(sdgId) {
+            const sdg = sdgData.find(s => s.id === sdgId);
+            const progress = gameState.sdgProgress[sdgId];
+            
+            document.getElementById('sdgModalTitle').textContent = `ODS ${sdg.id}: ${sdg.name}`;
+            document.getElementById('sdgModalIcon').textContent = sdg.icon;
+            document.getElementById('sdgModalIcon').style.background = sdg.color;
+            document.getElementById('sdgModalName').textContent = sdg.name;
+            document.getElementById('sdgModalDescription').textContent = sdg.description;
+            
+            const percentage = Math.round((progress.lessonsCompleted / progress.totalLessons) * 100);
+            document.getElementById('sdgModalProgress').style.width = `${percentage}%`;
+            document.getElementById('sdgModalProgressText').textContent = `${progress.lessonsCompleted}/${progress.totalLessons} lecciones completadas`;
+            
+            // Lessons
+            const lessons = [
+                'Introducción al ODS',
+                'Conceptos Clave',
+                'Desafíos Globales',
+                'Soluciones y Acciones',
+                'Tu Impacto Personal'
+            ];
+            
+            document.getElementById('sdgModalLessons').innerHTML = lessons.map((lesson, idx) => {
+                const completed = idx < progress.lessonsCompleted;
+                return `
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg ${completed ? 'border-2 border-green-400' : ''}">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">${completed ? '✅' : '📖'}</span>
+                            <span class="${completed ? 'text-green-600 line-through' : ''}">${lesson}</span>
+                        </div>
+                        ${completed ? '<span class="text-green-600 font-semibold">Completado</span>' : '<button class="text-blue-600 hover:underline text-sm">Comenzar</button>'}
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('sdgModal').classList.remove('hidden');
+            document.getElementById('sdgModal').classList.add('flex');
+        }
+
+        function closeSDGModal() {
+            document.getElementById('sdgModal').classList.add('hidden');
+            document.getElementById('sdgModal').classList.remove('flex');
+        }
+
+        function startSDGLesson() {
+            closeSDGModal();
+            openGame('lesson');
+        }
+
+        function startSDGGame() {
+            closeSDGModal();
+            openGame('quiz');
+        }
+
+        // Open Game
+        function openGame(gameType) {
+            const modal = document.getElementById('gameModal');
+            const content = document.getElementById('gameContent');
+            const title = document.getElementById('gameTitle');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            switch(gameType) {
+                case 'math':
+                    title.textContent = '🧮 Desafío Matemático ODS';
+                    content.innerHTML = getMathGame();
+                    startMathGame();
+                    break;
+                case 'memory':
+                    title.textContent = '🧠 Memoria Sostenible';
+                    content.innerHTML = getMemoryGame();
+                    startMemoryGame();
+                    break;
+                case 'quiz':
+                    title.textContent = '❓ Quiz de Conocimiento ODS';
+                    content.innerHTML = getQuizGame();
+                    startQuizGame();
+                    break;
+                case 'puzzle':
+                    title.textContent = '🧩 Rompecabezas ODS';
+                    content.innerHTML = getPuzzleGame();
+                    startPuzzleGame();
+                    break;
+                case 'word':
+                    title.textContent = '📝 Palabras Sostenibles';
+                    content.innerHTML = getWordGame();
+                    startWordGame();
+                    break;
+                case 'simulation':
+                    title.textContent = '🌍 Simulador del Mundo';
+                    content.innerHTML = getSimulationGame();
+                    startSimulationGame();
+                    break;
+                case 'lesson':
+                    title.textContent = '📚 Lección Interactiva';
+                    content.innerHTML = getLessonGame();
+                    startLessonGame();
+                    break;
+            }
+        }
+
+        function closeGame() {
+            document.getElementById('gameModal').classList.add('hidden');
+            document.getElementById('gameModal').classList.remove('flex');
+        }
+
+        // Math Game
+        function getMathGame() {
+            return `
+                <div class="text-center">
+                    <div class="mb-6">
+                        <div class="text-sm text-gray-600 mb-2">Tiempo: <span id="mathTimer" class="font-bold">60</span>s</div>
+                        <div class="text-sm text-gray-600">Puntos: <span id="mathScore" class="font-bold">0</span></div>
+                    </div>
+                    <div class="bg-gradient-to-r from-blue-400 to-blue-600 text-white py-8 px-6 rounded-xl mb-6">
+                        <div class="text-4xl font-bold mb-2" id="mathProblem">2 + 3 = ?</div>
+                        <div class="text-sm opacity-80">Relacionado con ODS ${Math.floor(Math.random() * 17) + 1}</div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4 mb-6" id="mathAnswers"></div>
+                    <button onclick="startMathGame()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold" id="mathStartBtn">Comenzar</button>
+                </div>
+            `;
+        }
+
+        let mathScore = 0;
+        let mathTimer = 60;
+        let mathInterval;
+        let currentMathAnswer = 0;
+
+        function startMathGame() {
+            mathScore = 0;
+            mathTimer = 60;
+            document.getElementById('mathScore').textContent = mathScore;
+            document.getElementById('mathTimer').textContent = mathTimer;
+            document.getElementById('mathStartBtn').classList.add('hidden');
+            
+            generateMathProblem();
+            
+            mathInterval = setInterval(() => {
+                mathTimer--;
+                document.getElementById('mathTimer').textContent = mathTimer;
+                if (mathTimer <= 0) {
+                    endMathGame();
+                }
+            }, 1000);
+        }
+
+        function generateMathProblem() {
+            const operations = ['+', '-', '*'];
+            const operation = operations[Math.floor(Math.random() * operations.length)];
+            let num1, num2, answer;
+            
+            switch(operation) {
+                case '+':
+                    num1 = Math.floor(Math.random() * 50) + 1;
+                    num2 = Math.floor(Math.random() * 50) + 1;
+                    answer = num1 + num2;
+                    break;
+                case '-':
+                    num1 = Math.floor(Math.random() * 50) + 10;
+                    num2 = Math.floor(Math.random() * num1);
+                    answer = num1 - num2;
+                    break;
+                case '*':
+                    num1 = Math.floor(Math.random() * 12) + 1;
+                    num2 = Math.floor(Math.random() * 12) + 1;
+                    answer = num1 * num2;
+                    break;
+            }
+            
+            currentMathAnswer = answer;
+            document.getElementById('mathProblem').textContent = `${num1} ${operation} ${num2} = ?`;
+            
+            const answers = [answer];
+            while (answers.length < 6) {
+                const wrong = answer + Math.floor(Math.random() * 20) - 10;
+                if (wrong !== answer && wrong > 0 && !answers.includes(wrong)) {
+                    answers.push(wrong);
+                }
+            }
+            
+            answers.sort(() => Math.random() - 0.5);
+            
+            const answersContainer = document.getElementById('mathAnswers');
+            answersContainer.innerHTML = answers.map((ans) => `
+                <button onclick="checkMathAnswer(${ans})" class="bg-white border-2 border-blue-400 hover:bg-blue-50 text-gray-800 py-4 px-6 rounded-lg font-bold text-xl transition transform hover:scale-105">
+                    ${ans}
+                </button>
+            `).join('');
+        }
+
+        function checkMathAnswer(answer) {
+            if (answer === currentMathAnswer) {
+                mathScore += 10;
+                document.getElementById('mathScore').textContent = mathScore;
+                createConfetti(5);
+                generateMathProblem();
+            } else {
+                createConfetti(3, 'red');
+            }
+        }
+
+        function endMathGame() {
+            clearInterval(mathInterval);
+            gameState.points += mathScore;
+            gameState.lessonsCompleted++;
+            gameState.dailyChallenges.lessons++;
+            
+            if (mathScore >= 100) {
+                unlockAchievement('math_master');
+            }
+            
+            showResult('¡Juego Terminado!', `Conseguiste ${mathScore} puntos`, mathScore, '🎯');
+            saveState();
+            updateUI();
+        }
+
+        // Memory Game
+        function getMemoryGame() {
+            return `
+                <div class="text-center">
+                    <div class="mb-6">
+                        <div class="text-sm text-gray-600">Movimientos: <span id="memoryMoves" class="font-bold">0</span></div>
+                        <div class="text-sm text-gray-600">Pares: <span id="memoryPairs" class="font-bold">0</span>/8</div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-3 mb-6" id="memoryGrid"></div>
+                    <button onclick="startMemoryGame()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold" id="memoryStartBtn">Comenzar</button>
+                </div>
+            `;
+        }
+
+        let memoryCards = [];
+        let flippedCards = [];
+        let memoryMoves = 0;
+        let memoryPairs = 0;
+        let canFlip = true;
+        let memoryErrors = 0;
+
+        function startMemoryGame() {
+            memoryMoves = 0;
+            memoryPairs = 0;
+            memoryErrors = 0;
+            flippedCards = [];
+            canFlip = true;
+            document.getElementById('memoryMoves').textContent = memoryMoves;
+            document.getElementById('memoryPairs').textContent = memoryPairs;
+            document.getElementById('memoryStartBtn').classList.add('hidden');
+            
+            const emojis = ['🌍', '📚', '💧', '⚡', '🌳', '🏠', '❤️', '🤝'];
+            memoryCards = [...emojis, ...emojis];
+            memoryCards.sort(() => Math.random() - 0.5);
+            
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = memoryCards.map((emoji, idx) => `
+                <div class="memory-card cursor-pointer" onclick="flipCard(${idx})" data-index="${idx}">
+                    <div class="memory-card-inner">
+                        <div class="memory-front">?</div>
+                        <div class="memory-back">${emoji}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipCard(index) {
+            if (!canFlip || flippedCards.length >= 2 || flippedCards.includes(index)) return;
+            
+            const card = document.querySelector(`[data-index="${index}"]`);
+            card.classList.add('flipped');
+            flippedCards.push(index);
+            
+            if (flippedCards.length === 2) {
+                memoryMoves++;
+                document.getElementById('memoryMoves').textContent = memoryMoves;
+                canFlip = false;
+                
+                const [first, second] = flippedCards;
+                if (memoryCards[first] === memoryCards[second]) {
+                    memoryPairs++;
+                    document.getElementById('memoryPairs').textContent = memoryPairs;
+                    flippedCards = [];
+                    canFlip = true;
+                    
+                    if (memoryPairs === 8) {
+                        setTimeout(() => endMemoryGame(), 500);
+                    }
+                } else {
+                    memoryErrors++;
+                    setTimeout(() => {
+                        document.querySelector(`[data-index="${first}"]`).classList.remove('flipped');
+                        document.querySelector(`[data-index="${second}"]`).classList.remove('flipped');
+                        flippedCards = [];
+                        canFlip = true;
+                    }, 1000);
+                }
+            }
+        }
+
+        function endMemoryGame() {
+            const points = Math.max(0, 25 - memoryErrors * 2);
+            gameState.points += points;
+            gameState.lessonsCompleted++;
+            
+            if (memoryErrors === 0) {
+                gameState.dailyChallenges.memoryPerfect = 1;
+                unlockAchievement('memory_master');
+            }
+            
+            showResult('¡Excelente!', `Completado en ${memoryMoves} movimientos con ${memoryErrors} errores`, points, '🧠');
+            saveState();
+            updateUI();
+        }
+
+        // Quiz Game
+        function getQuizGame() {
+            return `
+                <div class="text-center">
+                    <div class="mb-6">
+                        <div class="text-sm text-gray-600">Pregunta: <span id="quizQuestionNum" class="font-bold">1</span>/10</div>
+                        <div class="text-sm text-gray-600">Racha: <span id="quizStreak" class="font-bold">0</span></div>
+                    </div>
+                    <div class="bg-gradient-to-r from-green-400 to-green-600 text-white py-6 px-6 rounded-xl mb-6">
+                        <div class="text-xl font-semibold" id="quizQuestion"></div>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3 mb-6" id="quizAnswers"></div>
+                    <button onclick="startQuizGame()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold" id="quizStartBtn">Comenzar</button>
+                </div>
+            `;
+        }
+
+        const quizQuestions = [
+            { q: "¿Cuál es el objetivo del ODS 4?", a: ["Educación de Calidad", "Hambre Cero", "Salud y Bienestar", "Igualdad de Género"], correct: 0 },
+            { q: "¿Cuántos ODS hay en total?", a: ["15", "17", "20", "10"], correct: 1 },
+            { q: "¿Qué ODS busca combatir el cambio climático?", a: ["ODS 11", "ODS 13", "ODS 14", "ODS 15"], correct: 1 },
+            { q: "¿El ODS 6 se refiere a?", a: ["Energía", "Agua Limpia", "Trabajo Decente", "Ciudades"], correct: 1 },
+            { q: "¿Qué año se adoptaron los ODS?", a: ["2010", "2015", "2020", "2018"], correct: 1 },
+            { q: "¿El ODS 1 busca poner fin a?", a: ["El Hambre", "La Pobreza", "La Desigualdad", "La Contaminación"], correct: 1 },
+            { q: "¿Qué ODS promueve la igualdad de género?", a: ["ODS 3", "ODS 5", "ODS 7", "ODS 9"], correct: 1 },
+            { q: "¿El ODS 14 se refiere a?", a: ["Vida Terrestre", "Vida Submarina", "Agua Limpia", "Clima"], correct: 1 },
+            { q: "¿Qué ODS busca ciudades sostenibles?", a: ["ODS 9", "ODS 11", "ODS 12", "ODS 13"], correct: 1 },
+            { q: "¿El último ODS (17) trata sobre?", a: ["Paz", "Alianzas", "Justicia", "Innovación"], correct: 1 }
+        ];
+
+        let quizCurrentQuestion = 0;
+        let quizScore = 0;
+        let quizStreak = 0;
+
+        function startQuizGame() {
+            quizCurrentQuestion = 0;
+            quizScore = 0;
+            quizStreak = 0;
+            document.getElementById('quizStreak').textContent = quizStreak;
+            document.getElementById('quizStartBtn').classList.add('hidden');
+            showQuizQuestion();
+        }
+
+        function showQuizQuestion() {
+            if (quizCurrentQuestion >= quizQuestions.length) {
+                endQuizGame();
+                return;
+            }
+            
+            document.getElementById('quizQuestionNum').textContent = quizCurrentQuestion + 1;
+            const q = quizQuestions[quizCurrentQuestion];
+            document.getElementById('quizQuestion').textContent = q.q;
+            
+            const answersContainer = document.getElementById('quizAnswers');
+            answersContainer.innerHTML = q.a.map((answer, idx) => `
+                <button onclick="checkQuizAnswer(${idx})" class="bg-white border-2 border-green-400 hover:bg-green-50 text-gray-800 py-4 px-6 rounded-lg font-semibold text-left transition transform hover:scale-102">
+                    ${answer}
+                </button>
+            `).join('');
+        }
+
+        function checkQuizAnswer(answerIdx) {
+            const q = quizQuestions[quizCurrentQuestion];
+            if (answerIdx === q.correct) {
+                quizScore += 30;
+                quizStreak++;
+                createConfetti(5);
+            } else {
+                quizStreak = 0;
+                createConfetti(3, 'red');
+            }
+            
+            document.getElementById('quizStreak').textContent = quizStreak;
+            quizCurrentQuestion++;
+            setTimeout(showQuizQuestion, 500);
+        }
+
+        function endQuizGame() {
+            gameState.points += quizScore;
+            gameState.lessonsCompleted++;
+            gameState.dailyChallenges.lessons++;
+            gameState.dailyChallenges.quizStreak = Math.max(gameState.dailyChallenges.quizStreak, quizStreak);
+            
+            if (quizStreak >= 5) {
+                unlockAchievement('quiz_streak');
+            }
+            
+            if (quizScore >= 270) {
+                unlockAchievement('quiz_master');
+            }
+            
+            showResult('¡Quiz Completado!', `Conseguiste ${quizScore} puntos`, quizScore, '❓');
+            saveState();
+            updateUI();
+        }
+
+        // Puzzle Game
+        function getPuzzleGame() {
+            return `
+                <div class="text-center">
+                    <div class="mb-6">
+                        <div class="text-sm text-gray-600">Tiempo: <span id="puzzleTimer" class="font-bold">120</span>s</div>
+                        <div class="text-sm text-gray-600">Piezas: <span id="puzzlePieces" class="font-bold">0</span>/9</div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mb-6 max-w-md mx-auto" id="puzzleGrid"></div>
+                    <button onclick="startPuzzleGame()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold" id="puzzleStartBtn">Comenzar</button>
+                </div>
+            `;
+        }
+
+        let puzzlePieces = [];
+        let puzzleTimer = 120;
+        let puzzleInterval;
+        let placedPieces = 0;
+
+        function startPuzzleGame() {
+            placedPieces = 0;
+            puzzleTimer = 120;
+            document.getElementById('puzzlePieces').textContent = placedPieces;
+            document.getElementById('puzzleTimer').textContent = puzzleTimer;
+            document.getElementById('puzzleStartBtn').classList.add('hidden');
+            
+            puzzlePieces = Array.from({ length: 9 }, (_, i) => i);
+            puzzlePieces.sort(() => Math.random() - 0.5);
+            
+            const grid = document.getElementById('puzzleGrid');
+            grid.innerHTML = puzzlePieces.map((piece, idx) => `
+                <div class="aspect-square bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg flex items-center justify-center text-white text-2xl font-bold cursor-pointer hover:opacity-80" onclick="placePiece(${idx})">
+                    ${piece + 1}
+                </div>
+            `).join('');
+            
+            puzzleInterval = setInterval(() => {
+                puzzleTimer--;
+                document.getElementById('puzzleTimer').textContent = puzzleTimer;
+                if (puzzleTimer <= 0) {
+                    endPuzzleGame();
+                }
+            }, 1000);
+        }
+
+        function placePiece(idx) {
+            const piece = puzzlePieces[idx];
+            if (piece === placedPieces) {
+                placedPieces++;
+                document.getElementById('puzzlePieces').textContent = placedPieces;
+                createConfetti(3);
+                
+                if (placedPieces === 9) {
+                    endPuzzleGame();
+                }
+            }
+        }
+
+        function endPuzzleGame() {
+            clearInterval(puzzleInterval);
+            const points = Math.max(0, 35 - Math.floor((120 - puzzleTimer) / 10));
+            gameState.points += points;
+            gameState.lessonsCompleted++;
+            
+            showResult('¡Rompecabezas Completado!', `Tiempo restante: ${puzzleTimer}s`, points, '🧩');
+            saveState();
+            updateUI();
+        }
+
+        // Word Game
+        function getWordGame() {
+            return `
+                <div class="text-center">
+                    <div class="mb-6">
+                        <div class="text-sm text-gray-600">Palabras: <span id="wordCount" class="font-bold">0</span></div>
+                        <div class="text-sm text-gray-600">Tiempo: <span id="wordTimer" class="font-bold">60</span>s</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-red-400 to-red-600 text-white py-6 px-6 rounded-xl mb-6">
+                        <div class="text-3xl font-bold tracking-widest" id="wordLetters">E D U C A</div>
+                    </div>
+                    <input type="text" id="wordInput" placeholder="Escribe una palabra..." class="w-full border-2 border-red-400 rounded-lg px-4 py-3 text-lg mb-4 focus:outline-none focus:border-red-600">
+                    <button onclick="submitWord()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold w-full mb-4">Enviar Palabra</button>
+                    <div class="text-sm text-gray-600">Palabras válidas: <span id="validWords"></span></div>
+                    <button onclick="startWordGame()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold mt-4" id="wordStartBtn">Comenzar</button>
+                </div>
+            `;
+        }
+
+        let wordScore = 0;
+        let wordTimer = 60;
+        let wordInterval;
+        let usedWords = [];
+        let currentLetters = [];
+
+        function startWordGame() {
+            wordScore = 0;
+            wordTimer = 60;
+            usedWords = [];
+            document.getElementById('wordCount').textContent = wordScore;
+            document.getElementById('wordTimer').textContent = wordTimer;
+            document.getElementById('wordStartBtn').classList.add('hidden');
+            
+            generateWordLetters();
+            
+            wordInterval = setInterval(() => {
+                wordTimer--;
+                document.getElementById('wordTimer').textContent = wordTimer;
+                if (wordTimer <= 0) {
+                    endWordGame();
+                }
+            }, 1000);
+        }
+
+        function generateWordLetters() {
+            const letters = 'EDUCACIONSOSTENIBLEAMBIENTE';
+            currentLetters = [];
+            for (let i = 0; i < 5; i++) {
+                currentLetters.push(letters[Math.floor(Math.random() * letters.length)]);
+            }
+            document.getElementById('wordLetters').textContent = currentLetters.join(' ');
+        }
+
+        function submitWord() {
+            const input = document.getElementById('wordInput');
+            const word = input.value.toUpperCase().trim();
+            
+            if (word.length < 3) {
+                alert('La palabra debe tener al menos 3 letras');
+                return;
+            }
+            
+            if (usedWords.includes(word)) {
+                alert('Ya usaste esta palabra');
+                return;
+            }
+            
+            const letterCount = {};
+            currentLetters.forEach(l => letterCount[l] = (letterCount[l] || 0) + 1);
+            
+            const wordCount = {};
+            word.split('').forEach(l => wordCount[l] = (wordCount[l] || 0) + 1);
+            
+            let valid = true;
+            for (let letter in wordCount) {
+                if (!letterCount[letter] || wordCount[letter] > letterCount[letter]) {
+                    valid = false;
+                    break;
+                }
+            }
+            
+            if (valid) {
+                wordScore++;
+                usedWords.push(word);
+                document.getElementById('wordCount').textContent = wordScore;
+                document.getElementById('validWords').textContent = usedWords.join(', ');
+                input.value = '';
+                createConfetti(3);
+                
+                if (wordScore % 5 === 0) {
+                    generateWordLetters();
+                    usedWords = [];
+                    document.getElementById('validWords').textContent = '';
+                }
+            } else {
+                alert('No se puede formar esa palabra con las letras disponibles');
+            }
+        }
+
+        function endWordGame() {
+            clearInterval(wordInterval);
+            const points = wordScore * 25;
+            gameState.points += points;
+            gameState.lessonsCompleted++;
+            
+            if (wordScore >= 10) {
+                unlockAchievement('word_master');
+            }
+            
+            showResult('¡Tiempo Agotado!', `Formaste ${wordScore} palabras`, points, '📝');
+            saveState();
+            updateUI();
+        }
+
+        // Simulation Game
+        function getSimulationGame() {
+            return `
+                <div class="text-center">
+                    <div class="mb-6">
+                        <div class="text-sm text-gray-600">Población: <span id="simPopulation" class="font-bold">1000</span></div>
+                        <div class="text-sm text-gray-600">Felicidad: <span id="simHappiness" class="font-bold">50</span>%</div>
+                        <div class="text-sm text-gray-600">ODS: <span id="simSDG" class="font-bold">0</span>/17</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-pink-400 to-pink-600 text-white py-6 px-6 rounded-xl mb-6">
+                        <div class="text-xl font-semibold" id="simScenario">Tu ciudad necesita agua limpia</div>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3 mb-6" id="simChoices"></div>
+                    <button onclick="startSimulationGame()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold" id="simStartBtn">Comenzar Simulación</button>
+                </div>
+            `;
+        }
+
+        let simPopulation = 1000;
+        let simHappiness = 50;
+        let simSDG = 0;
+        let simRound = 0;
+
+        const simScenarios = [
+            {
+                scenario: "Tu ciudad necesita agua limpia",
+                choices: [
+                    { text: "Construir planta de tratamiento (-100 pobl, +15 felicidad, +1 ODS)", pop: -100, happy: 15, sdg: 1 },
+                    { text: "Importar agua embotellada (-50 pobl, +5 felicidad, +0 ODS)", pop: -50, happy: 5, sdg: 0 },
+                    { text: "No hacer nada (-200 pobl, -20 felicidad, +0 ODS)", pop: -200, happy: -20, sdg: 0 }
+                ]
+            },
+            {
+                scenario: "Hay desempleo en tu región",
+                choices: [
+                    { text: "Programas de capacitación (-50 pobl, +20 felicidad, +1 ODS)", pop: -50, happy: 20, sdg: 1 },
+                    { text: "Subsidios temporales (-30 pobl, +10 felicidad, +0 ODS)", pop: -30, happy: 10, sdg: 0 },
+                    { text: "Ignorar el problema (-150 pobl, -30 felicidad, +0 ODS)", pop: -150, happy: -30, sdg: 0 }
+                ]
+            },
+            {
+                scenario: "Las escuelas necesitan recursos",
+                choices: [
+                    { text: "Invertir en educación (-100 pobl, +25 felicidad, +1 ODS)", pop: -100, happy: 25, sdg: 1 },
+                    { text: "Donaciones privadas (-40 pobl, +10 felicidad, +0 ODS)", pop: -40, happy: 10, sdg: 0 },
+                    { text: "Recortar presupuesto (-200 pobl, -40 felicidad, +0 ODS)", pop: -200, happy: -40, sdg: 0 }
+                ]
+            },
+            {
+                scenario: "Contaminación del aire aumenta",
+                choices: [
+                    { text: "Energías renovables (-150 pobl, +20 felicidad, +1 ODS)", pop: -150, happy: 20, sdg: 1 },
+                    { text: "Filtros industriales (-80 pobl, +10 felicidad, +0 ODS)", pop: -80, happy: 10, sdg: 0 },
+                    { text: "No actuar (-250 pobl, -50 felicidad, +0 ODS)", pop: -250, happy: -50, sdg: 0 }
+                ]
+            },
+            {
+                scenario: "Desigualdad de género en el trabajo",
+                choices: [
+                    { text: "Políticas de igualdad (-60 pobl, +25 felicidad, +1 ODS)", pop: -60, happy: 25, sdg: 1 },
+                    { text: "Campañas de concientización (-30 pobl, +10 felicidad, +0 ODS)", pop: -30, happy: 10, sdg: 0 },
+                    { text: "Mantener status quo (-100 pobl, -20 felicidad, +0 ODS)", pop: -100, happy: -20, sdg: 0 }
+                ]
+            }
+        ];
+
+        function startSimulationGame() {
+            simPopulation = 1000;
+            simHappiness = 50;
+            simSDG = 0;
+            simRound = 0;
+            document.getElementById('simStartBtn').classList.add('hidden');
+            showSimulationScenario();
+        }
+
+        function showSimulationScenario() {
+            if (simRound >= simScenarios.length || simPopulation <= 0) {
+                endSimulationGame();
+                return;
+            }
+            
+            document.getElementById('simPopulation').textContent = simPopulation;
+            document.getElementById('simHappiness').textContent = simHappiness;
+            document.getElementById('simSDG').textContent = simSDG;
+            
+            const scenario = simScenarios[simRound];
+            document.getElementById('simScenario').textContent = scenario.scenario;
+            
+            const choicesContainer = document.getElementById('simChoices');
+            choicesContainer.innerHTML = scenario.choices.map((choice, idx) => `
+                <button onclick="makeSimulationChoice(${idx})" class="bg-white border-2 border-pink-400 hover:bg-pink-50 text-gray-800 py-4 px-6 rounded-lg font-semibold text-left transition transform hover:scale-102">
+                    ${choice.text}
+                </button>
+            `).join('');
+        }
+
+        function makeSimulationChoice(choiceIdx) {
+            const scenario = simScenarios[simRound];
+            const choice = scenario.choices[choiceIdx];
+            
+            simPopulation = Math.max(0, simPopulation + choice.pop);
+            simHappiness = Math.max(0, Math.min(100, simHappiness + choice.happy));
+            simSDG += choice.sdg;
+            simRound++;
+            
+            createConfetti(choice.sdg > 0 ? 10 : 3, choice.sdg > 0 ? 'green' : 'red');
+            showSimulationScenario();
+        }
+
+        function endSimulationGame() {
+            const points = simSDG * 50 + Math.floor(simHappiness / 2);
+            gameState.points += points;
+            gameState.lessonsCompleted++;
+            
+            if (simSDG >= 4) {
+                unlockAchievement('simulation_master');
+            }
+            
+            showResult('¡Simulación Completada!', `ODS implementados: ${simSDG}, Felicidad: ${simHappiness}%`, points, '🌍');
+            saveState();
+            updateUI();
+        }
+
+        // Lesson Game
+        function getLessonGame() {
+            return `
+                <div class="text-center">
+                    <div class="mb-6">
+                        <div class="text-sm text-gray-600">Lección: <span id="lessonNum" class="font-bold">1</span>/5</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-blue-400 to-blue-600 text-white py-8 px-6 rounded-xl mb-6">
+                        <div class="text-2xl font-semibold mb-4" id="lessonTitle">Introducción</div>
+                        <div class="text-lg" id="lessonContent">Contenido de la lección...</div>
+                    </div>
+                    <div class="mb-6" id="lessonQuiz"></div>
+                    <button onclick="nextLesson()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold" id="lessonNextBtn">Continuar</button>
+                </div>
+            `;
+        }
+
+        let currentLesson = 0;
+        const lessons = [
+            { title: "¿Qué son los ODS?", content: "Los Objetivos de Desarrollo Sostenible (ODS) son 17 metas globales adoptadas por la ONU en 2015 para erradicar la pobreza, proteger el planeta y asegurar la prosperidad para todos.", quiz: { q: "¿Cuántos ODS hay?", a: ["15", "17", "20"], correct: 1 } },
+            { title: "ODS y Educación", content: "El ODS 4 busca garantizar una educación inclusiva, equitativa y de calidad, promoviendo oportunidades de aprendizaje permanente para todos.", quiz: { q: "¿Qué número es el ODS de Educación?", a: ["2", "4", "6"], correct: 1 } },
+            { title: "Impacto Ambiental", content: "Los ODS ambientales (6, 7, 11, 12, 13, 14, 15) buscan proteger nuestros recursos naturales y combatir el cambio climático.", quiz: { q: "¿Qué ODS combate el cambio climático?", a: ["11", "13", "15"], correct: 1 } },
+            { title: "Igualdad Social", content: "Los ODS sociales (1, 2, 3, 4, 5, 10, 16) promueven la igualdad, la salud, la educación y la justicia para todos.", quiz: { q: "¿Qué ODS promueve la igualdad de género?", a: ["3", "5", "8"], correct: 1 } },
+            { title: "Tu Papel", content: "Cada persona puede contribuir a los ODS mediante acciones diarias: reciclar, ahorrar energía, educarse y promover la igualdad.", quiz: { q: "¿Quién puede contribuir a los ODS?", a: ["Solo gobiernos", "Solo empresas", "Todos"], correct: 2 } }
+        ];
+
+        function startLessonGame() {
+            currentLesson = 0;
+            showLesson();
+        }
+
+        function showLesson() {
+            if (currentLesson >= lessons.length) {
+                endLessonGame();
+                return;
+            }
+            
+            document.getElementById('lessonNum').textContent = currentLesson + 1;
+            const lesson = lessons[currentLesson];
+            document.getElementById('lessonTitle').textContent = lesson.title;
+            document.getElementById('lessonContent').textContent = lesson.content;
+            
+            const quiz = lesson.quiz;
+            document.getElementById('lessonQuiz').innerHTML = `
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <p class="font-semibold mb-3">${quiz.q}</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        ${quiz.a.map((a, idx) => `
+                            <button onclick="answerLessonQuiz(${idx})" class="bg-white border-2 border-blue-400 hover:bg-blue-50 py-2 px-4 rounded-lg">${a}</button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerLessonQuiz(answerIdx) {
+            const lesson = lessons[currentLesson];
+            if (answerIdx === lesson.quiz.correct) {
+                createConfetti(5);
+                setTimeout(() => {
+                    currentLesson++;
+                    showLesson();
+                }, 1000);
+            } else {
+                createConfetti(3, 'red');
+            }
+        }
+
+        function nextLesson() {
+            currentLesson++;
+            showLesson();
+        }
+
+        function endLessonGame() {
+            const points = 50;
+            gameState.points += points;
+            gameState.lessonsCompleted++;
+            gameState.dailyChallenges.lessons++;
+            
+            showResult('¡Lección Completada!', 'Has aprendido sobre los ODS', points, '📚');
+            saveState();
+            updateUI();
+        }
+
+        // Quick Challenge
+        function startQuickChallenge() {
+            const games = ['math', 'memory', 'quiz'];
+            const randomGame = games[Math.floor(Math.random() * games.length)];
+            openGame(randomGame);
+        }
+
+        // Profile
+        function showProfile() {
+            document.getElementById('profileModal').classList.remove('hidden');
+            document.getElementById('profileModal').classList.add('flex');
+            updateUI();
+        }
+
+        function closeProfile() {
+            document.getElementById('profileModal').classList.add('hidden');
+            document.getElementById('profileModal').classList.remove('flex');
+        }
+
+        function updateProfile() {
+            gameState.profile.age = document.getElementById('profileAge').value;
+            gameState.profile.academicLevel = document.getElementById('profileLevel').value;
+            gameState.profile.learningPace = document.getElementById('profilePace').value;
+            gameState.profile.region = document.getElementById('profileRegionSelect').value;
+            document.getElementById('profileRegion').textContent = `Región: ${getRegionName(gameState.profile.region) || 'Sin asignar'}`;
+            saveState();
+        }
+
+        // Achievements
+        const achievements = {
+            'first_game': { name: 'Primer Juego', desc: 'Completa tu primer juego', icon: '🎮', points: 50 },
+            'math_master': { name: 'Maestro Matemático', desc: 'Consigue 100+ puntos en matemáticas', icon: '🧮', points: 100 },
+            'memory_master': { name: 'Memoria Perfecta', desc: 'Completa memoria sin errores', icon: '🧠', points: 150 },
+            'quiz_streak': { name: 'Racha de Quiz', desc: '5 respuestas correctas seguidas', icon: '⭐', points: 75 },
+            'quiz_master': { name: 'Sabio del Quiz', desc: 'Consigue 270+ puntos en quiz', icon: '📚', points: 100 },
+            'word_master': { name: 'Maestro de Palabras', desc: 'Forma 10+ palabras', icon: '📝', points: 100 },
+            'simulation_master': { name: 'Líder Mundial', desc: 'Implementa 4+ ODS en simulación', icon: '🌍', points: 200 },
+            'century': { name: 'Siglo', desc: 'Alcanza 100 puntos totales', icon: '💯', points: 50 },
+            'champion': { name: 'Campeón', desc: 'Alcanza 500 puntos totales', icon: '🏆', points: 100 },
+            'legend': { name: 'Leyenda', desc: 'Alcanza 1000 puntos totales', icon: '👑', points: 200 },
+            'sdg_explorer': { name: 'Explorador ODS', desc: 'Completa 5 ODS diferentes', icon: '🗺️', points: 150 },
+            'sdg_master': { name: 'Maestro ODS', desc: 'Completa 10 ODS diferentes', icon: '🌟', points: 300 }
+        };
+
+        function unlockAchievement(achievementId) {
+            if (!gameState.achievements.includes(achievementId)) {
+                gameState.achievements.push(achievementId);
+                gameState.points += achievements[achievementId].points;
+                gameState.badges.push(achievementId);
+                showAchievementNotification(achievements[achievementId]);
+            }
+        }
+
+        function showAchievementNotification(achievement) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-20 right-4 bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-6 py-4 rounded-lg shadow-lg z-50';
+            notification.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <span class="text-3xl">${achievement.icon}</span>
+                    <div>
+                        <div class="font-bold">¡Logro Desbloqueado!</div>
+                        <div class="text-sm">${achievement.name}</div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function showAchievements() {
+            const specialBadges = document.getElementById('specialBadges');
+            specialBadges.innerHTML = Object.entries(achievements).slice(0, 6).map(([id, achievement]) => {
+                const unlocked = gameState.achievements.includes(id);
+                return `
+                    <div class="text-center p-4 rounded-lg ${unlocked ? 'bg-gradient-to-br from-yellow-100 to-orange-100 border-2 border-yellow-400' : 'bg-gray-100'}">
+                        <div class="text-4xl mb-2 ${unlocked ? 'badge-unlocked' : 'badge-locked'}">${achievement.icon}</div>
+                        <div class="font-bold text-sm">${achievement.name}</div>
+                        <div class="text-xs text-gray-600 mt-1">${achievement.desc}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            const sdgAchievements = document.getElementById('sdgAchievements');
+            sdgAchievements.innerHTML = sdgData.slice(0, 12).map(sdg => {
+                const completed = gameState.sdgProgress[sdg.id].completed;
+                return `
+                    <div class="text-center p-4 rounded-lg ${completed ? 'bg-gradient-to-br from-green-100 to-blue-100 border-2 border-green-400' : 'bg-gray-100'}">
+                        <div class="w-12 h-12 mx-auto mb-2 rounded flex items-center justify-center text-white font-bold ${completed ? 'badge-unlocked' : 'badge-locked'}" style="background: ${sdg.color}">
+                            ${completed ? '✓' : sdg.id}
+                        </div>
+                        <div class="font-bold text-sm">${sdg.name}</div>
+                        <div class="text-xs text-gray-600 mt-1">ODS ${sdg.id}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('achievementsModal').classList.remove('hidden');
+            document.getElementById('achievementsModal').classList.add('flex');
+        }
+
+        function closeAchievements() {
+            document.getElementById('achievementsModal').classList.add('hidden');
+            document.getElementById('achievementsModal').classList.remove('flex');
+        }
+
+        // Progress Report
+        function showProgressReport() {
+            document.getElementById('progressModal').classList.remove('hidden');
+            document.getElementById('progressModal').classList.add('flex');
+            
+            // Initialize charts
+            setTimeout(() => {
+                initCharts();
+            }, 100);
+            
+            // Update stats
+            document.getElementById('reportTimeSpent').textContent = `${Math.floor(gameState.lessonsCompleted * 0.5)}h`;
+            document.getElementById('reportAccuracy').textContent = `${Math.min(95, 60 + Math.floor(gameState.points / 100))}%`;
+            document.getElementById('reportImprovement').textContent = `${Math.min(50, Math.floor(gameState.points / 50))}%`;
+            
+            // Recommendations
+            const recommendations = [];
+            if (gameState.points < 100) {
+                recommendations.push('📚 Completa más lecciones para ganar experiencia');
+            }
+            if (gameState.streak < 3) {
+                recommendations.push('🔥 Mantén tu racha diaria de aprendizaje');
+            }
+            if (Object.values(gameState.sdgProgress).filter(s => s.completed).length < 5) {
+                recommendations.push('🌍 Explora más ODS para ampliar tu conocimiento');
+            }
+            if (gameState.lessonsCompleted < 10) {
+                recommendations.push('🎮 Juega más para mejorar tus habilidades');
+            }
+            
+            document.getElementById('recommendationsList').innerHTML = recommendations.map(r => `
+                <div class="p-4 bg-blue-50 rounded-lg mb-2">${r}</div>
+            `).join('') || '<div class="p-4 bg-green-50 rounded-lg">¡Excelente progreso! Continúa así.</div>';
+        }
+
+        let weeklyChartInstance = null;
+        let sdgChartInstance = null;
+
+        function initCharts() {
+            const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            const sdgCtx = document.getElementById('sdgChart').getContext('2d');
+            
+            if (weeklyChartInstance) weeklyChartInstance.destroy();
+            if (sdgChartInstance) sdgChartInstance.destroy();
+            
+            weeklyChartInstance = new Chart(weeklyCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+                    datasets: [{
+                        label: 'Puntos',
+                        data: gameState.weeklyProgress,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+            
+            const completedCount = Object.values(gameState.sdgProgress).filter(s => s.completed).length;
+            sdgChartInstance = new Chart(sdgCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completados', 'En Progreso'],
+                    datasets: [{
+                        data: [completedCount, 17 - completedCount],
+                        backgroundColor: ['#28a745', '#e0e0e0']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        function closeProgress() {
+            document.getElementById('progressModal').classList.add('hidden');
+            document.getElementById('progressModal').classList.remove('flex');
+        }
+
+        function downloadReport() {
+            alert('Reporte descargado exitosamente (simulación)');
+        }
+
+        // Result
+        function showResult(title, message, points, emoji) {
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('resultPoints').textContent = `+${points}`;
+            document.getElementById('resultEmoji').textContent = emoji;
+            
+            document.getElementById('resultModal').classList.remove('hidden');
+            document.getElementById('resultModal').classList.add('flex');
+            
+            if (points >= 50) {
+                createConfetti(50);
+            }
+        }
+
+        function closeResult() {
+            document.getElementById('resultModal').classList.add('hidden');
+            document.getElementById('resultModal').classList.remove('flex');
+            closeGame();
+        }
+
+        function playAgain() {
+            document.getElementById('resultModal').classList.add('hidden');
+            document.getElementById('resultModal').classList.remove('flex');
+        }
+
+        // Confetti
+        function createConfetti(count = 20, color = null) {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffa500', '#800080'];
+            
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = color || colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.remove();
+                }, 4000);
+            }
+        }
+
+        // Accessibility
+        function toggleAccessibilityMenu() {
+            const menu = document.getElementById('accessibilityMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        function setFontSize(size) {
+            document.body.classList.remove('accessibility-high', 'accessibility-medium', 'accessibility-low');
+            document.body.classList.add(`accessibility-${size}`);
+        }
+
+        function toggleHighContrast() {
+            document.body.classList.toggle('high-contrast');
+        }
+
+        function toggleDyslexiaFont() {
+            document.body.classList.toggle('dyslexia-font');
+        }
+
+        // Offline
+        function downloadOfflineContent() {
+            gameState.offlineContent = true;
+            document.getElementById('offlineStatus').classList.remove('hidden');
+            document.getElementById('storageUsed').textContent = '265 MB';
+            createConfetti(30);
+            showAchievementNotification({ name: 'Contenido Offline', desc: 'Contenido descargado para aprendizaje sin internet', icon: '📡' });
+            saveState();
+        }
+
+        // Check for new achievements
+        function checkAchievements() {
+            if (gameState.points >= 100 && !gameState.achievements.includes('century')) {
+                unlockAchievement('century');
+            }
+            if (gameState.points >= 500 && !gameState.achievements.includes('champion')) {
+                unlockAchievement('champion');
+            }
+            if (gameState.points >= 1000 && !gameState.achievements.includes('legend')) {
+                unlockAchievement('legend');
+            }
+            if (gameState.lessonsCompleted >= 1 && !gameState.achievements.includes('first_game')) {
+                unlockAchievement('first_game');
+            }
+            
+            const completedSDGs = Object.values(gameState.sdgProgress).filter(s => s.completed).length;
+            if (completedSDGs >= 5 && !gameState.achievements.includes('sdg_explorer')) {
+                unlockAchievement('sdg_explorer');
+            }
+            if (completedSDGs >= 10 && !gameState.achievements.includes('sdg_master')) {
+                unlockAchievement('sdg_master');
+            }
+        }
+
+        // Initialize
+        loadState();
+        checkAchievements();
+        saveState();
+
+        // Close menus when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#accessibilityMenu') && !e.target.closest('button[onclick*="toggleAccessibilityMenu"]')) {
+                document.getElementById('accessibilityMenu').classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
+
